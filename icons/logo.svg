@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" width="320" height="100">
+  <defs>
+
+    <!-- Sky gradient for the icon arc -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a8d8f0" />
+      <stop offset="50%" stop-color="#6ab4e8" />
+      <stop offset="100%" stop-color="#3a7fc1" />
+    </linearGradient>
+
+    <!-- Glow gradient for the horizon line -->
+    <linearGradient id="horizonGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6ab4e8" stop-opacity="0" />
+      <stop offset="40%" stop-color="#a8d8f0" stop-opacity="0.9" />
+      <stop offset="60%" stop-color="#a8d8f0" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#6ab4e8" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Frosted glass filter -->
+    <filter id="frost" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <!-- Soft glow for icon -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
+      <feMerge>
+        <feMergeNode in="coloredBlur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Letter mask for frosted glass text effect -->
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#c8e8f8" />
+    </linearGradient>
+
+  </defs>
+
+  <!-- ── Icon mark: stylised sky/horizon emblem ── -->
+  <!-- Outer frosted circle -->
+  <circle cx="50" cy="50" r="38" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)"
+    stroke-width="1" />
+
+  <!-- Horizon glow line -->
+  <line x1="18" y1="54" x2="82" y2="54" stroke="url(#horizonGlow)" stroke-width="1.2" />
+
+  <!-- Sun/moon arc rising above horizon -->
+  <path d="M 50 54 m -18 0 a 18 18 0 0 1 36 0" fill="none" stroke="url(#skyGrad)" stroke-width="2.5"
+    stroke-linecap="round" filter="url(#glow)" />
+
+  <!-- Small radiant dots suggesting stars or light rays -->
+  <circle cx="50" cy="28" r="1.8" fill="#a8d8f0" opacity="0.9" filter="url(#glow)" />
+  <circle cx="34" cy="34" r="1.1" fill="#6ab4e8" opacity="0.6" />
+  <circle cx="66" cy="34" r="1.1" fill="#6ab4e8" opacity="0.6" />
+  <circle cx="28" cy="46" r="0.8" fill="#6ab4e8" opacity="0.4" />
+  <circle cx="72" cy="46" r="0.8" fill="#6ab4e8" opacity="0.4" />
+
+  <!-- Subtle wave beneath horizon -->
+  <path d="M 20 60 Q 29 57 38 60 Q 47 63 56 60 Q 65 57 74 60 Q 79 62 82 60" fill="none"
+    stroke="rgba(168,216,240,0.35)" stroke-width="1.2" stroke-linecap="round" />
+  <path d="M 22 65 Q 31 62 40 65 Q 49 68 58 65 Q 67 62 76 65" fill="none"
+    stroke="rgba(168,216,240,0.2)" stroke-width="1" stroke-linecap="round" />
+
+  <!-- ── Wordmark: SKYRA ── -->
+  <!-- Main wordmark -->
+  <text x="102" y="58" font-family="'Trebuchet MS', 'Gill Sans', 'Century Gothic', sans-serif"
+    font-size="36" font-weight="300" letter-spacing="8" fill="url(#textGrad)">SKYRA</text>
+
+  <!-- Hairline underline with fade — the signature element -->
+  <line x1="102" y1="66" x2="298" y2="66" stroke="url(#horizonGlow)" stroke-width="0.7"
+    opacity="0.7" />
+
+  <!-- Tagline -->
+  <text x="104" y="80" font-family="'Trebuchet MS', 'Gill Sans', sans-serif" font-size="9.5"
+    font-weight="400" letter-spacing="4.5" fill="rgba(168,216,240,0.65)">WEATHER · REIMAGINED</text>
+
+</svg>
