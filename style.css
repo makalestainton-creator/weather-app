@@ -447,6 +447,37 @@ nav .nav-tab .icon {
   gap: 1.5rem;
 }
 
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.search-bar .search-btn {
+  background-color: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  border: none;
+  padding: 0.6rem;
+  border-radius: 50%;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-bar .search-btn svg {
+  transition: fill 0.2s ease;
+}
+
+.search-bar .search-btn:hover svg {
+  fill: #fff;
+}
+
+.search-bar .search-btn:focus {
+  transform: scaleY(0.95);
+}
+
 input[id="search"] {
   background-color: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
@@ -466,35 +497,44 @@ input[id="search"]::placeholder {
   color: rgba(255, 255, 255, 0.3);
 }
 
-.recent-searches {
+.recent-searches-container {
   background-color: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(8px);
   border-radius: 1rem;
   padding: 1rem;
 }
 
-.recent-searches h3 {
+.recent-searches-container h3 {
   color: #e4e4e4;
 }
 
-.recent-searches ul {
+.no-search {
+  color: #d6d5d5;
+}
+
+.recent-searches-container ul {
   padding: 0;
   list-style-type: none;
 }
 
-.recent-searches li {
+.recent-searches-container li {
   padding: 0.65rem 0.3rem;
   border-radius: 0.5rem;
   position: relative;
   color: #fff;
   cursor: pointer;
+  transition: all 0.5s ease;
 
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.recent-searches li::after {
+.recent-searches-container li span {
+  text-transform: capitalize;
+}
+
+.recent-searches-container li::after {
   position: absolute;
   bottom: 0;
   left: 0.5rem;
@@ -505,17 +545,17 @@ input[id="search"]::placeholder {
   height: 1px;
 }
 
-.recent-searches li:hover {
+.recent-searches-container li:hover {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-.recent-searches li div {
+.recent-searches-container li div {
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 
-.recent-searches li button {
+.recent-searches-container li button {
   background: transparent;
   border: none;
   border-radius: 4px;
@@ -526,8 +566,14 @@ input[id="search"]::placeholder {
   align-items: center;
 }
 
-.recent-searches li button:hover {
+.recent-searches-container li button:hover {
   background: rgba(255, 255, 255, 0.1);
+}
+
+.slide-out {
+  transform: translateY(-100%);
+  opacity: 0;
+  z-index: -1;
 }
 
 .settings-screen,
@@ -676,6 +722,11 @@ sup {
   gap: 1.5rem;
 
   margin-top: 1.5rem;
+}
+
+.home-screen .tags {
+  display: flex;
+  justify-content: space-between;
 }
 
 .home-screen .daily-forecast {

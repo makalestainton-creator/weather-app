@@ -1,6 +1,13 @@
+import {
+  renderRecentSearches,
+  addToRecentSearches,
+  removeFromRecentSearches,
+} from "./data.js";
+
 const screens = document.querySelectorAll(".screen");
 const searchScreen = document.querySelector(".search-screen");
 const settingsScreen = document.querySelector(".settings-screen");
+const searchBtn = document.getElementById("search-btn");
 const homeScreen = document.querySelector(".home-screen");
 const forecastScreen = document.querySelector(".forecast-screen");
 
@@ -10,15 +17,11 @@ const searchInput = document.getElementById("search");
 const settingsTab = document.querySelector(".settings");
 const homeTab = document.querySelector(".home");
 const notificationBtn = document.querySelector(".notification-btn");
-const notificationIndicator = notificationBtn.querySelector(
-  ".notification-indicator",
-);
+
 const forecastTab = document.querySelector(".forecast");
 
 const backgroundContainer = document.querySelector(".background-container");
 const overlay = document.querySelector(".overlay");
-
-const locationToggle = document.getElementById("location-toggle");
 
 const hourlyScroll = document.querySelector(".hourly-scroll");
 const leftChevron = document.querySelector(".scroll-chevron-left");
@@ -60,30 +63,24 @@ setInterval(() => {
   }, 400);
 }, 2200);
 
-// ── Simulate loader dismissal after 4s (remove in production) ──
-setTimeout(() => {
-  document.getElementById("loader").classList.add("done");
-}, 1000);
-
-async function fetchData() {
-  try {
-    // const response = await fetch(
-    //   "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/Nairobi?key=TQXJMKEA84DV7SEWF47R5JWB4",
-    // );
-    // const data = await response.json();
-    // const description = await data.description;
-    // console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-fetchData();
-activateTab(homeScreen);
-
-const nav = document.querySelector("nav");
-const tabs = document.querySelectorAll(".nav-tab");
-const indicator = document.getElementById("indicator");
+const backgroundMap = {
+  "clear-day": ["images/clear-day.jpg", "images/clear-day1.jpg"],
+  "clear-night": [
+    "images/clear-night.jpg",
+    "images/clear-night1.jpg",
+    "images/clear-night2.jpg",
+  ],
+  "partly-cloudy-day": "images/partly-cloudy-day.jpg",
+  "partly-cloudy-night": "images/partly-cloudy-night.jpg",
+  cloudy: ["images/cloudy.jpg", "images/cloudy1.jpg", "images/cloudy2.jpg"],
+  rain: ["images/thunderstorms.png", "images/thunderstorms1.jpg"],
+  "showers-day": "images/showers-day.jpg",
+  "thunder-rain": ["images/thunderstorms.png", "images/thunderstorms1.jpg"],
+  thunder: ["images/thunderstorms.png", "images/thunderstorms1.jpg"],
+  snow: ["images/snow.png", "images/snow1.jpg", "images/snow2.jpg"],
+  fog: ["images/fog.png", "images/fog1.jpg", "images/fog2.jpg"],
+  wind: "images/windy.png",
+};
 
 function matchBreakPoint() {
   const mediaQuery = window.matchMedia("(min-width: 900px)");
@@ -94,6 +91,29 @@ function matchBreakPoint() {
     return false;
   }
 }
+
+export function setBackground(iconString) {
+  let url = backgroundMap[iconString] || "images/clear-night1.jpg";
+
+  if (Array.isArray(backgroundMap[iconString])) {
+    const index = Math.floor(Math.random() * backgroundMap[iconString].length);
+    url = backgroundMap[iconString][index];
+  }
+
+  backgroundContainer.style.background = `url("${url}")`;
+  backgroundContainer.style.backgroundPosition = "center";
+  backgroundContainer.style.backgroundSize = "cover";
+
+  if (matchBreakPoint()) {
+    backgroundContainer.style.backgroundPosition = "center 70%";
+  }
+}
+
+activateTab(homeScreen);
+
+const nav = document.querySelector("nav");
+const tabs = document.querySelectorAll(".nav-tab");
+const indicator = document.getElementById("indicator");
 
 function moveIndicator(element) {
   const rect = element.getBoundingClientRect();
@@ -162,6 +182,18 @@ tabs.forEach((tab) => {
   });
 });
 
+renderRecentSearches();
+
+searchBtn.addEventListener("click", () => {
+  addToRecentSearches();
+});
+
+searchInput.addEventListener("keydown", (e) => {
+  if (e.code === "Enter") {
+    addToRecentSearches();
+  }
+});
+
 searchButton.addEventListener("click", () => {
   activateTab(searchScreen);
   moveIndicator(searchTab);
@@ -172,50 +204,6 @@ notificationBtn.addEventListener("click", () => {
   activateTab(settingsScreen);
   moveIndicator(settingsTab);
 });
-
-locationToggle.addEventListener("change", (e) => {
-  if (e.target.checked) {
-    notificationIndicator.style.display = "none";
-  } else {
-    notificationIndicator.style.display = "block";
-  }
-});
-
-document.querySelectorAll(".day-row").forEach((row) => {
-  row.addEventListener("click", () => {
-    // update active state
-    document
-      .querySelectorAll(".day-row")
-      .forEach((r) => r.classList.remove("active"));
-    row.classList.add("active");
-
-    // get which day was clicked
-    const dayIndex = row.dataset.day;
-
-    // update the label
-    document.querySelector(".selected-day-label").textContent =
-      row.querySelector(".day-name").textContent;
-
-    // re-render hourly cards for that day
-    renderHourly(weatherData.days[dayIndex].hours);
-  });
-});
-
-function renderHourly(hours) {
-  const scroll = document.querySelector(".hourly-scroll");
-  scroll.innerHTML = "";
-
-  hours.forEach((hour) => {
-    const card = document.createElement("div");
-    card.classList.add("hour-card");
-    card.innerHTML = `
-      <span class="hour-time">${formatTime(hour.datetime)}</span>
-      <img src="icons/${hour.icon}.svg" alt="" />
-      <span class="hour-temp">${Math.round(hour.temp)}°</span>
-    `;
-    scroll.appendChild(card);
-  });
-}
 
 rightChevron.addEventListener("click", () => {
   hourlyScroll.scrollBy({
@@ -251,33 +239,3 @@ const chevronObserver = new ResizeObserver(() => {
 });
 
 chevronObserver.observe(hourlyScroll);
-
-// async function fetchWeather(lat, lon) {
-//   try {
-//     const response = await fetch(
-//       `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${lat}, ${lon}?key=TQXJMKEA84DV7SEWF47R5JWB4&unitGroup=metric`,
-//     );
-
-//     const data = await response.json();
-//     console.log(data);
-//   } catch (error) {
-//     console.error(error);
-//   }
-// }
-
-// window.addEventListener("load", () => {
-//   if ("geolocation" in navigator) {
-//     navigator.geolocation.getCurrentPosition(
-//       (position) => {
-//         const lat = position.coords.latitude;
-//         const lon = position.coords.longitude;
-
-//         fetchWeather(lat, lon);
-//       },
-//       (error) => {
-//         console.error("Location denied", error);
-//       },
-//     );
-//   } else {
-//   }
-// });
