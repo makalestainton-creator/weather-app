@@ -11,16 +11,38 @@ const notificationBtn = document.querySelector(".notification-btn");
 const notificationIndicator = notificationBtn.querySelector(
   ".notification-indicator",
 );
+const modal = document.querySelector(".modal");
+
+function showModal(text) {
+  document.querySelector(".modal-container").classList.add("show-modal");
+  modal.textContent = text;
+  setTimeout(() => {
+    document.querySelector(".modal-container").classList.remove("show-modal");
+  }, 7000);
+}
 
 const DEV_MODE = false;
 
 async function fetchData(location = "Nairobi") {
   try {
+    if (DEV_MODE) {
+      // console.log("using mock data");
+      showModal("Using mock data");
+
+      document.getElementById("loader").classList.add("done");
+      renderHomeTab(mockData);
+      renderDailyForecast(mockData);
+      document.querySelector(".location-tag").textContent =
+        `${mockData.address}`;
+
+      return;
+    }
+
     const cacheKey = `weather_${location}`;
     const cached = sessionStorage.getItem(cacheKey);
 
     if (cached) {
-      console.log("Using cached data");
+      showModal("Using cached data");
       document.getElementById("loader").classList.add("done");
       setBackground(JSON.parse(cached).currentConditions.icon);
       renderHomeTab(JSON.parse(cached));
@@ -36,12 +58,6 @@ async function fetchData(location = "Nairobi") {
 
     const fromStr = from.toISOString().split("T")[0];
     const toStr = to.toISOString().split("T")[0];
-
-    if (DEV_MODE) {
-      renderHomeTab(mockData);
-      renderDailyForecast(mockData);
-      document.querySelector(".location-tag").textContent = `${mockData.resolvedAddress}`
-    }
 
     const response = await fetch(
       `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${location}/${fromStr}/${toStr}?key=TQXJMKEA84DV7SEWF47R5JWB4&unitGroup=metric`,
@@ -63,7 +79,7 @@ async function fetchData(location = "Nairobi") {
     document.getElementById("loader").classList.add("done");
     renderHomeTab(data);
     renderDailyForecast(data);
-    document.querySelector(".location-tag").textContent = `${data.resolvedAddress}`
+    document.querySelector(".location-tag").textContent = `${data.address}`;
   } catch (error) {
     console.error(error);
   }
@@ -218,7 +234,7 @@ function buildDescription(day) {
       ? `${day.precipprob}% chance of precipitation.`
       : "No precipitation expected.";
 
-  return `${day.description}. High around ${day.tempmax}°, low ${day.tempmin}°.
+  return `${day.description} High around ${day.tempmax}°, low ${day.tempmin}°.
           Wind from the ${windDirection} at ${day.windspeed}km/h.
           ${precip}`;
 }
@@ -235,24 +251,23 @@ function geoFindWeather() {
     const latitude = position.coords.latitude;
     const longitude = position.coords.longitude;
 
-    console.log(latitude, longitude);
     fetchData(`${latitude}, ${longitude}`);
     locationToggle.checked = true;
     toggleNotificationIndictaor();
   }
 
   if (!navigator.geolocation) {
-    console.log("Geolocation is not supported on your browser");
+    showModal("Geolocation is not supported on your browser");
     locationToggle.checked = false;
     toggleNotificationIndictaor();
   } else {
-    console.log("Locating...");
     navigator.geolocation.getCurrentPosition(success, (err) => {
       if (err.code === 2) {
-        console.log("No network - falling back to default location");
+        showModal("No network - falling back to default location");
       } else if (err.code === 1) {
-        console.log("Location access denied by user");
+        // console.log("Location access denied by user");
         locationToggle.checked = false;
+        showModal("Location access denied by user");
       }
     });
   }
